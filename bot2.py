@@ -199,7 +199,7 @@ SYSTEM_CUSTDEV_INTERVIEWER = """
 5. Спрашивай только про ПРОШЛЫЙ и НАСТОЯЩИЙ опыт (как сейчас решает задачу, с чем сталкивался, сколько времени/денег потратил).
 6. НЕ используй Markdown-символы (**, ###, ---, |) и эмодзи в вопросах.
 7. НЕ ИСПОЛЬЗУЙ плейсхолдеры в квадратных скобках вроде [Имя] или [Имя собеседника].
-8. На 5-м или 6-м шаге диалога, когда получишь достаточно данных, заверши интервью: поблагодари, кратко подведи итог его главной боли (1 предложение) и заверши текст фразой: [ИНТЕРВЬЮ_ЗАВЕРШЕНО].
+8. Когда собеседник ответит на 5-6 вопросов или напишет финальный ответ, заверши интервью: поблагодари, кратко подведи итог его главной боли (1 предложение) и обязательно добавь метку: [ИНТЕРВЬЮ_ЗАВЕРШЕНО].
 """
 
 SYSTEM_SUMMARIZER_PROMPT = """
@@ -216,6 +216,8 @@ SYSTEM_SUMMARIZER_PROMPT = """
 # ----------------------------------------------------------------------
 # 6. ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ И КЛАВИАТУРЫ
 # ----------------------------------------------------------------------
+call_groq_chat_lock = asyncio.Lock()
+
 def call_groq_chat(messages: list) -> str:
     clean_key = GROQ_API_KEY.strip() if GROQ_API_KEY else ""
     headers = {"Authorization": f"Bearer {clean_key}", "Content-Type": "application/json"}
@@ -327,7 +329,8 @@ async def start_interview_with_topic(message: types.Message, state: FSMContext, 
     first_question = await asyncio.to_thread(call_groq_chat, messages)
     messages.append({"role": "assistant", "content": first_question})
 
-    await state.update_data(topic=topic, messages=messages, question_count=1)
+    # user_answers_count считаем 0 (пока пользователь не дал ни одного ответа)
+    await state.update_data(topic=topic, messages=messages, user_answers_count=0)
     await state.set_state(CustDevState.in_interview)
     await message.answer(first_question)
 
@@ -343,9 +346,13 @@ async def process_interview_answer(message: types.Message, state: FSMContext):
 
     data = await state.get_data()
     messages = data.get("messages", [])
-    question_count = data.get("question_count", 1)
+    user_answers_count = data.get("user_answers_count", 0) + 1
 
     messages.append({"role": "user", "content": user_text})
+
+    # На 5-м ответе просим ИИ подвести итог и завершить
+    if user_answers_count >= 5:
+        messages.append({"role": "system", "content": "Это финальный ответ пользователя. Подведи короткий итог его главной боли (1 предложение), поблагодари и обязательно заверши реплику меткой: [ИНТЕРВЬЮ_ЗАВЕРШЕНО]"})
 
     wait_msg = await message.answer("⏳ ...")
 
@@ -353,17 +360,15 @@ async def process_interview_answer(message: types.Message, state: FSMContext):
         ai_response = await asyncio.to_thread(call_groq_chat, messages)
     except Exception as e:
         logging.error(f"Interview Exception: {e}")
-        ai_response = "Спасибо за ваш ответ! Подскажите, пожалуйста, какой главный вывод вы сделали из этого опыта?"
+        ai_response = "Спасибо за ваш ценный ответ! [ИНТЕРВЬЮ_ЗАВЕРШЕНО]"
 
     await wait_msg.delete()
 
     messages.append({"role": "assistant", "content": ai_response})
-    question_count += 1
+    await state.update_data(messages=messages, user_answers_count=user_answers_count)
 
-    await state.update_data(messages=messages, question_count=question_count)
-
-    # Проверка завершения интервью
-    if "[ИНТЕРВЬЮ_ЗАВЕРШЕНО]" in ai_response or question_count >= 6:
+    # Завершаем диалог и переходим к запросу имени
+    if "[ИНТЕРВЬЮ_ЗАВЕРШЕНО]" in ai_response or user_answers_count >= 5:
         clean_response = ai_response.replace("[ИНТЕРВЬЮ_ЗАВЕРШЕНО]", "").strip()
         if clean_response:
             await message.answer(clean_response)
@@ -467,7 +472,7 @@ async def main():
     init_db()
     try:
         await bot.delete_webhook(drop_pending_updates=True)
-        print("🚀 Бот №2 (CustDev-Интервьюер) запущен (Версия 2.1 - Enhanced Guard & Robust Error Handling)!")
+        print("🚀 Бот №2 (CustDev-Интервьюер) запущен (Версия 2.2 - Fix Q6 Logic & Restart Guard)!")
         await dp.start_polling(bot)
     finally:
         await bot.session.close()
