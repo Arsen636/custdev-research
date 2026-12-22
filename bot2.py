@@ -270,7 +270,17 @@ def get_lang_keyboard():
 @dp.message(Command("start"))
 async def cmd_start(message: types.Message, state: FSMContext):
     await state.clear()
-    lang = get_user_language(message.from_user.id)
+    user_id = message.from_user.id
+    lang = get_user_language(user_id)
+
+    # Разбор Deep Link переходов из Бота №1 (/start from_bot1_kk, /start from_bot1_ru, /start from_bot1_en)
+    args = message.text.split()
+    if len(args) > 1 and "from_bot1_" in args[1]:
+        target_lang = args[1].replace("from_bot1_", "")
+        if target_lang in ['ru', 'kk', 'en']:
+            set_user_language(user_id, target_lang)
+            lang = target_lang
+
     loc = LOCALES.get(lang, LOCALES['ru'])
     await message.answer(loc['welcome'], reply_markup=get_topic_keyboard(lang))
 
@@ -482,7 +492,7 @@ async def main():
     init_db()
     try:
         await bot.delete_webhook(drop_pending_updates=True)
-        print("🚀 Бот №2 (CustDev-Интервьюер) запущен (Версия 2.5 - Lang Deep Link & Localized Reset)!")
+        print("🚀 Бот №2 (CustDev-Интервьюер) запущен (Версия 2.6 - Deep Link Sync & Fixed Polling)!")
         await dp.start_polling(bot)
     finally:
         await bot.session.close()
