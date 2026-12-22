@@ -31,54 +31,54 @@ GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 # ----------------------------------------------------------------------
 LOCALES = {
     'ru': {
-        'welcome': "👋 **Приветствуем!**\n\nМы проводим исследование рынка и опыта пользователей, чтобы создавать удобные продукты.\nОтветьте на 4-5 простых вопросов о вашем опыте — это займет всего 2 минуты.\n\nВыберите тему исследования или предложите свою:",
-        'btn_topic_ai': "🎯 Автоматизация бизнеса и ИИ",
-        'btn_topic_edu': "📚 Обучение и языковые курсы",
-        'btn_topic_shop': "🛍️ Покупки и онлайн-сервисы",
-        'btn_topic_custom': "💡 Своя тема (написать вручную)",
+        'welcome': "👋Приветствуем!\n\nМы проводим исследование рынка и опыта пользователей, чтобы создавать удобные продукты.\n\n🎁 За прохождение 2-минутного опроса вы получите результаты исследования и эксклюзивное спецпредложение!\n\nВыберите тему исследования или предложите свою:",
+        'btn_topic_ai': "Автоматизация бизнеса и ИИ",
+        'btn_topic_edu': "Обучение и языковые курсы",
+        'btn_topic_shop': "Покупки и онлайн-сервисы",
+        'btn_topic_custom': "Своя тема (написать вручную)",
         'btn_lang': "🌐 Язык / Тіл / Language",
         'custom_topic_prompt': "✏️ Напишите тему или сферу, о которой вы хотите поговорить:",
         'short_topic_warning': "💡 Пожалуйста, опишите тему подробнее (как минимум несколько слов).",
-        'short_answer_warning': "💡 Пожалуйста, ответьте немного подробнее, чтобы интервью было информативным.",
-        'thanks_interview': "🤝 **Спасибо за ценные ответы!**\n\nКак к вам обращаться? (Введите ваше имя):",
+        'short_answer_warning': "💡 Пожалуйста, ответьте немного подробнее (хотя бы 1 предложение), чтобы исследование было полезным.",
+        'thanks_interview': "🤝 Спасибо за ценные ответы!\n\nКак к вам обращаться? (Введите ваше имя):",
         'name_prompt': "Приятно познакомиться, {name}! Нажмите кнопку ниже или напишите ваш номер телефона / Telegram-юзернейм, чтобы мы могли отправить вам результаты исследования и спецпредложение:",
         'btn_share_contact': "📱 Поделиться контактом",
-        'thanks_final': "🎉 **Большое спасибо! Ваши данные приняты.**\n\nНаш специалист изучит результаты исследования и свяжется с вами!",
-        'lang_instruction': "ПРОВОДИ ИНТЕРВЬЮ И ЗАДАВАЙ ВОПРОСЫ СТРОГО НА РУССКОМ ЯЗЫКЕ. НЕ ИСПОЛЬЗУЙ ДРУГИЕ ЯЗЫКИ.",
+        'thanks_final': "🎉 Большое спасибо! Ваши данные приняты.\n\nНаш специалист изучит результаты исследования и свяжется с вами!",
+        'lang_instruction': "ПРОВОДИ ИНТЕРВЬЮ И ЗАДАВАЙ ВОПРОСЫ СТРОГО НА РУССКОМ ЯЗЫКЕ. НЕ ИСПОЛЬЗУЙ ДРУГИЕ ЯЗЫКИ. НЕ ИСПОЛЬЗУЙ ПЛЕЙСХОЛДЕРЫ В КВАДРАТНЫХ СКОБКАХ ВРОДЕ [Имя].",
         'summarizer_instruction': "Сформируй структурированную карточку интервью СТРОГО НА РУССКОМ ЯЗЫКЕ."
     },
     'kk': {
-        'welcome': "👋 **Қош келдіңіз!**\n\nБұл пайдаланушылардың тәжірибесі мен нарықты зерттеу сауалнамасы.\nТәжірибеңіз туралы 4-5 қарапайым сұраққа жауап беріңіз — бұл 2 минут уақытыңызды алады.\n\nЗерттеу тақырыбын таңдаңыз немесе өзіңіз ұсыныңыз:",
-        'btn_topic_ai': "🎯 Бизнесті автоматтандыру және ИИ",
-        'btn_topic_edu': "📚 Оқыту және тіл курстары",
-        'btn_topic_shop': "🛍️ Сатып алулар мен онлайн-сервистер",
-        'btn_topic_custom': "💡 Өз тақырыбым (қолдан жазу)",
+        'welcome': "👋 Қош келдіңіз!\n\nБұл пайдаланушылардың тәжірибесі мен нарықты зерттеу сауалнамасы.\n\n🎁 2 минуттық сауалнамадан өткеніңіз үшін сіз зерттеу нәтижелерін және эксклюзивті арнайы ұсыныс аласыз!\n\nЗерттеу тақырыбын таңдаңыз немесе өзіңіз ұсыныңыз:",
+        'btn_topic_ai': "Бизнесті автоматтандыру және ИИ",
+        'btn_topic_edu': "Оқыту және тіл курстары",
+        'btn_topic_shop': "Сатып алулар мен онлайн-сервистер",
+        'btn_topic_custom': "Өз тақырыбым (қолдан жазу)",
         'btn_lang': "🌐 Язык / Тіл / Language",
         'custom_topic_prompt': "✏️ Талқылағыңыз келетін тақырыпты немесе саланы жазыңыз:",
         'short_topic_warning': "💡 Өтініш, тақырыпты толығырақ жазыңыз (бірнеше сөз).",
-        'short_answer_warning': "💡 Өтініш, сұхбат толық болуы үшін сәл толығырақ жауап беріңіз.",
-        'thanks_interview': "🤝 **Құнды жауаптарыңыз үшін рақмет!**\n\nСізге қалай хабарласқан ыңғайлы? (Есіміңізді енгізіңіз):",
+        'short_answer_warning': "💡 Өтініш, зерттеу пайдалы болуы үшін сәл толығырақ жауап беріңіз (кемінде 1 сөйлем).",
+        'thanks_interview': "🤝 Құнды жауаптарыңыз үшін рақмет!\n\nСізге қалай хабарласқан ыңғайлы? (Есіміңізді енгізіңіз):",
         'name_prompt': "Танысқанымызға қуаныштымыз, {name}! Зерттеу нәтижелерін алу үшін төмендегі батырманы басыңыз немесе телефон нөміріңізді / Telegram юзернейміңізді жазыңыз:",
         'btn_share_contact': "📱 Контактімен бөлісу",
-        'thanks_final': "🎉 **Үлкен рақмет! Мәліметтеріңіз қабылданды.**\n\nМаманымыз зерттеу нәтижелерін зерделеп, сізбен байланысады!",
-        'lang_instruction': "СҰХБАТТЫ ТЕК ҚАЗАҚ ТІЛІНДЕ ЖҮРГІЗ ЖӘНЕ БАРЛЫҚ СҰРАҚТАРДЫ ТЕК ҚАЗАҚ ТІЛІНДЕ БЕР. ОРЫС ТІЛІН ПАЙДАЛАНМА.",
+        'thanks_final': "🎉 Үлкен рақмет! Мәліметтеріңіз қабылданды.\n\nМаманымыз зерттеу нәтижелерін зерделеп, сізбен байланысады!",
+        'lang_instruction': "СҰХБАТТЫ ТЕК ҚАЗАҚ ТІЛІНДЕ ЖҮРГІЗ ЖӘНЕ БАРЛЫҚ СҰРАҚТАРДЫ ТЕК ҚАЗАҚ ТІЛІНДЕ БЕР. ОРЫС ТІЛІН ПАЙДАЛАНМА. [Есім] СИЯҚТЫ ЖАҚШАДАҒЫ БЕЛГІЛЕРДІ ҚОЛДАНМА.",
         'summarizer_instruction': "СҰХБАТ КАРТОЧКАСЫН ТЕК ҚАЗАҚ ТІЛІНДЕ СҮЗІП ЖАЗ."
     },
     'en': {
-        'welcome': "👋 **Welcome!**\n\nWe are conducting a market and user experience research to build better products.\nAnswer 4-5 quick questions about your experience — it only takes 2 minutes.\n\nSelect a research topic or suggest your own:",
-        'btn_topic_ai': "🎯 Business Automation & AI",
-        'btn_topic_edu': "📚 Education & Language Courses",
-        'btn_topic_shop': "🛍️ Shopping & Online Services",
-        'btn_topic_custom': "💡 Custom Topic (Type manually)",
+        'welcome': "👋 Welcome!\n\nWe are conducting a market and user experience research to build better products.\n\n🎁 By completing this 2-minute survey, you will receive research results and an exclusive special offer!\n\nSelect a research topic or suggest your own:",
+        'btn_topic_ai': "Business Automation & AI",
+        'btn_topic_edu': "Education & Language Courses",
+        'btn_topic_shop': "Shopping & Online Services",
+        'btn_topic_custom': "Custom Topic (Type manually)",
         'btn_lang': "🌐 Language / Тіл / Язык",
         'custom_topic_prompt': "✏️ Enter the topic or area you would like to discuss:",
         'short_topic_warning': "💡 Please describe the topic in more detail (at least a few words).",
-        'short_answer_warning': "💡 Please answer in a bit more detail so the interview is informative.",
-        'thanks_interview': "🤝 **Thank you for your valuable answers!**\n\nHow should we address you? (Enter your name):",
+        'short_answer_warning': "💡 Please answer in a bit more detail (at least 1 full sentence) so the interview is useful.",
+        'thanks_interview': "🤝 Thank you for your valuable answers!\n\nHow should we address you? (Enter your name):",
         'name_prompt': "Nice to meet you, {name}! Click the button below or type your phone number / Telegram username so we can send you research results:",
         'btn_share_contact': "📱 Share contact",
-        'thanks_final': "🎉 **Thank you very much! Your details have been received.**\n\nOur specialist will review the interview results and contact you!",
-        'lang_instruction': "CONDUCT THE INTERVIEW AND ASK ALL QUESTIONS STRICTLY IN ENGLISH. DO NOT USE RUSSIAN OR OTHER LANGUAGES.",
+        'thanks_final': "🎉 Thank you very much! Your details have been received.\n\nOur specialist will review the interview results and contact you!",
+        'lang_instruction': "CONDUCT THE INTERVIEW AND ASK ALL QUESTIONS STRICTLY IN ENGLISH. DO NOT USE RUSSIAN OR OTHER LANGUAGES. NEVER USE BRACKET PLACEHOLDERS LIKE [Name].",
         'summarizer_instruction': "SUMMARY CARD MUST BE STRICTLY WRITTEN IN ENGLISH."
     }
 }
@@ -198,7 +198,8 @@ SYSTEM_CUSTDEV_INTERVIEWER = """
 4. НЕ хвали и НЕ продавай продукт во время интервью. Не спрашивай "Купили бы вы...?".
 5. Спрашивай только про ПРОШЛЫЙ и НАСТОЯЩИЙ опыт (как сейчас решает задачу, с чем сталкивался, сколько времени/денег потратил).
 6. НЕ используй Markdown-символы (**, ###, ---, |) и эмодзи в вопросах.
-7. На 5-м или 6-м шаге диалога, когда получишь достаточно данных, заверши интервью: поблагодари, кратко подведи итог его главной боли (1 предложение) и заверши текст фразой: [ИНТЕРВЬЮ_ЗАВЕРШЕНО].
+7. НЕ ИСПОЛЬЗУЙ плейсхолдеры в квадратных скобках вроде [Имя] или [Имя собеседника].
+8. На 5-м или 6-м шаге диалога, когда получишь достаточно данных, заверши интервью: поблагодари, кратко подведи итог его главной боли (1 предложение) и заверши текст фразой: [ИНТЕРВЬЮ_ЗАВЕРШЕНО].
 """
 
 SYSTEM_SUMMARIZER_PROMPT = """
@@ -336,7 +337,7 @@ async def process_interview_answer(message: types.Message, state: FSMContext):
     lang = get_user_language(message.from_user.id)
     loc = LOCALES.get(lang, LOCALES['ru'])
 
-    if len(user_text) < 1:
+    if len(user_text) < 4:
         await message.answer(loc['short_answer_warning'])
         return
 
@@ -347,7 +348,13 @@ async def process_interview_answer(message: types.Message, state: FSMContext):
     messages.append({"role": "user", "content": user_text})
 
     wait_msg = await message.answer("⏳ ...")
-    ai_response = await asyncio.to_thread(call_groq_chat, messages)
+
+    try:
+        ai_response = await asyncio.to_thread(call_groq_chat, messages)
+    except Exception as e:
+        logging.error(f"Interview Exception: {e}")
+        ai_response = "Спасибо за ваш ответ! Подскажите, пожалуйста, какой главный вывод вы сделали из этого опыта?"
+
     await wait_msg.delete()
 
     messages.append({"role": "assistant", "content": ai_response})
@@ -460,7 +467,7 @@ async def main():
     init_db()
     try:
         await bot.delete_webhook(drop_pending_updates=True)
-        print("🚀 Бот №2 (CustDev-Интервьюер) запущен (Версия 2.0 - Multilingual & Lead Guard)!")
+        print("🚀 Бот №2 (CustDev-Интервьюер) запущен (Версия 2.1 - Enhanced Guard & Robust Error Handling)!")
         await dp.start_polling(bot)
     finally:
         await bot.session.close()
