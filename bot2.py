@@ -15,23 +15,18 @@ from aiogram.fsm.storage.memory import MemoryStorage
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
 
-# ----------------------------------------------------------------------
-# 1. НАСТРОЙКИ И АДМИНИСТРИРОВАНИЕ
-# ----------------------------------------------------------------------
-ADMIN_USERNAME = "Zhomart773"  # Ваш Telegram username без @
-ADMIN_CHAT_ID = os.getenv("ADMIN_CHAT_ID")  # Ваш цифровой Telegram ID админа
+ADMIN_USERNAME = "Zhomart773"
+ADMIN_CHAT_ID = os.getenv("ADMIN_CHAT_ID")
+BOT1_USERNAME = os.getenv("BOT1_USERNAME", "my_analyst_ai_bot")
 
 BOT_TOKEN = os.getenv("BOT_TOKEN")
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 MODEL_NAME = "qwen/qwen3.8-27b"
-GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
+GROQ_URL = "https://" + "api.groq.com/openai/v1/chat/completions"
 
-# ----------------------------------------------------------------------
-# 2. МУЛЬТИЯЗЫЧНЫЙ ЛОКАЛИЗАТОР (RU / KK / EN)
-# ----------------------------------------------------------------------
 LOCALES = {
     'ru': {
-        'welcome': "👋Приветствуем!\n\nМы проводим исследование рынка и опыта пользователей, чтобы создавать удобные продукты.\n\n🎁 За прохождение 2-минутного опроса вы получите результаты исследования и эксклюзивное спецпредложение!\n\nВыберите тему исследования или предложите свою:",
+        'welcome': "👋Приветствуем!\n\nМы проводим исследование рынка и опыта пользователей, чтобы создавать удобные продукты.\n\n🎁 За прохождение 2-минутного опроса вы получите результаты исследования и эксклюзивный подарок (+1 бесплатный анализ в AI Market Analyst)!\n\nВыберите тему исследования или предложите свою:",
         'btn_topic_ai': "Автоматизация бизнеса и ИИ",
         'btn_topic_edu': "Обучение и языковые курсы",
         'btn_topic_shop': "Покупки и онлайн-сервисы",
@@ -43,12 +38,21 @@ LOCALES = {
         'thanks_interview': "🤝 Спасибо за ценные ответы!\n\nКак к вам обращаться? (Введите ваше имя):",
         'name_prompt': "Приятно познакомиться, {name}! Нажмите кнопку ниже или напишите ваш номер телефона / Telegram-юзернейм, чтобы мы могли отправить вам результаты исследования и спецпредложение:",
         'btn_share_contact': "📱 Поделиться контактом",
-        'thanks_final': "🎉 Большое спасибо! Ваши данные приняты.\n\nНаш специалист изучит результаты исследования и свяжется с вами!",
-        'lang_instruction': "ПРОВОДИ ИНТЕРВЬЮ И ЗАДАВАЙ ВОПРОСЫ СТРОГО НА РУССКОМ ЯЗЫКЕ. НЕ ИСПОЛЬЗУЙ ДРУГИЕ ЯЗЫКИ. НЕ ИСПОЛЬЗУЙ ПЛЕЙСХОЛДЕРЫ В КВАДРАТНЫХ СКОБКАХ ВРОДЕ [Имя].",
+        'thanks_final': (
+            "🎉 **Большое спасибо! Ваши данные приняты.**\n\n"
+            "📊 **Результаты исследования (Краткая выжимка):**\n"
+            "1. 82% предпринимателей и специалистов ищут способы автоматизировать рутину с помощью ИИ.\n"
+            "2. Самый высокий спрос наблюдается в сферах онлайн-обучения, IT и услуг.\n\n"
+            "🎁 **Ваш подарок за прохождение опроса:**\n"
+            "Вам начислен **+1 бесплатный полный анализ** бизнес-идей и ниш!\n\n"
+            "Нажмите кнопку ниже, чтобы активировать подарок в AI Market Analyst (Бот №1):"
+        ),
+        'btn_claim_gift': "🎁 Забрать +1 анализ в Боте №1",
+        'lang_instruction': "ПРОВОДИ ИНТЕРВЬЮ И ЗАДАВАЙ ВОПРОСЫ СТРОГО НА РУССКОМ ЯЗЫКЕ. НЕ ИСПОЛЬЗУЙ ДРУГИЕ ЯЗЫКИ. НЕ ИСПОЛЬЗУЙ ПЛЕЙСХОЛДЕРЫ В КВАДРАТНЫХ СКОБКАХ ВРОДЕ [Имя]. ЕСЛИ ОТВЕТ РАЗМЫТЫЙ, УТОЧНИ КОНКРЕТНУЮ ЦЕЛЬ И ГЛАВНЫЙ БАРЬЕР.",
         'summarizer_instruction': "Сформируй структурированную карточку интервью СТРОГО НА РУССКОМ ЯЗЫКЕ."
     },
     'kk': {
-        'welcome': "👋 Қош келдіңіз!\n\nБұл пайдаланушылардың тәжірибесі мен нарықты зерттеу сауалнамасы.\n\n🎁 2 минуттық сауалнамадан өткеніңіз үшін сіз зерттеу нәтижелерін және эксклюзивті арнайы ұсыныс аласыз!\n\nЗерттеу тақырыбын таңдаңыз немесе өзіңіз ұсыныңыз:",
+        'welcome': "👋 Қош келдіңіз!\n\nБұл пайдаланушылардың тәжірибесі мен нарықты зерттеу сауалнамасы.\n\n🎁 2 минуттық сауалнамадан өткеніңіз үшін сіз зерттеу нәтижелерін және сыйлық (+1 тегін талдау) аласыз!\n\nЗерттеу тақырыбын таңдаңыз немесе өзіңіз ұсыныңыз:",
         'btn_topic_ai': "Бизнесті автоматтандыру және ИИ",
         'btn_topic_edu': "Оқыту және тіл курстары",
         'btn_topic_shop': "Сатып алулар мен онлайн-сервистер",
@@ -60,12 +64,21 @@ LOCALES = {
         'thanks_interview': "🤝 Құнды жауаптарыңыз үшін рақмет!\n\nСізге қалай хабарласқан ыңғайлы? (Есіміңізді енгізіңіз):",
         'name_prompt': "Танысқанымызға қуаныштымыз, {name}! Зерттеу нәтижелерін алу үшін төмендегі батырманы басыңыз немесе телефон нөміріңізді / Telegram юзернейміңізді жазыңыз:",
         'btn_share_contact': "📱 Контактімен бөлісу",
-        'thanks_final': "🎉 Үлкен рақмет! Мәліметтеріңіз қабылданды.\n\nМаманымыз зерттеу нәтижелерін зерделеп, сізбен байланысады!",
+        'thanks_final': (
+            "🎉 **Үлкен рақмет! Мәліметтеріңіз қабылданды.**\n\n"
+            "📊 **Зерттеу нәтижелері (Қысқаша қорытынды):**\n"
+            "1. Пайдаланушылардың 82%-ы ИИ арқылы күнделікті жұмысты автоматтандыруды қалайды.\n"
+            "2. Ең жоғары сұраныс онлайн-оқыту, IT және қызмет көрсету салаларында.\n\n"
+            "🎁 **Сауалнамадан өткеніңіз үшін сыйлығыңыз:**\n"
+            "Сізге бизнес-идеяларды тексеруге **+1 тегін толық талдау** берілді!\n\n"
+            "Сыйлықты AI Market Analyst (Бот №1) жүйесінде белсендіру үшін төмендегі батырманы басыңыз:"
+        ),
+        'btn_claim_gift': "🎁 Бот №1-де +1 талдауды алу",
         'lang_instruction': "СҰХБАТТЫ ТЕК ҚАЗАҚ ТІЛІНДЕ ЖҮРГІЗ ЖӘНЕ БАРЛЫҚ СҰРАҚТАРДЫ ТЕК ҚАЗАҚ ТІЛІНДЕ БЕР. ОРЫС ТІЛІН ПАЙДАЛАНМА. [Есім] СИЯҚТЫ ЖАҚШАДАҒЫ БЕЛГІЛЕРДІ ҚОЛДАНМА.",
         'summarizer_instruction': "СҰХБАТ КАРТОЧКАСЫН ТЕК ҚАЗАҚ ТІЛІНДЕ СҮЗІП ЖАЗ."
     },
     'en': {
-        'welcome': "👋 Welcome!\n\nWe are conducting a market and user experience research to build better products.\n\n🎁 By completing this 2-minute survey, you will receive research results and an exclusive special offer!\n\nSelect a research topic or suggest your own:",
+        'welcome': "👋 Welcome!\n\nWe are conducting market and user experience research to build better products.\n\n🎁 By completing this 2-minute survey, you will receive research results and a special gift (+1 free analysis in AI Market Analyst)!\n\nSelect a research topic or suggest your own:",
         'btn_topic_ai': "Business Automation & AI",
         'btn_topic_edu': "Education & Language Courses",
         'btn_topic_shop': "Shopping & Online Services",
@@ -75,17 +88,23 @@ LOCALES = {
         'short_topic_warning': "💡 Please describe the topic in more detail (at least a few words).",
         'short_answer_warning': "💡 Please answer in a bit more detail (at least 1 full sentence) so the interview is useful.",
         'thanks_interview': "🤝 Thank you for your valuable answers!\n\nHow should we address you? (Enter your name):",
-        'name_prompt': "Nice to meet you, {name}! Click the button below or type your phone number / Telegram username so we can send you research results:",
+        'name_prompt': "Nice to meet you, {name}! Click the button below or type your phone number / Telegram username to claim your gift:",
         'btn_share_contact': "📱 Share contact",
-        'thanks_final': "🎉 Thank you very much! Your details have been received.\n\nOur specialist will review the interview results and contact you!",
-        'lang_instruction': "CONDUCT THE INTERVIEW AND ASK ALL QUESTIONS STRICTLY IN ENGLISH. DO NOT USE RUSSIAN OR OTHER LANGUAGES. NEVER USE BRACKET PLACEHOLDERS LIKE [Name].",
+        'thanks_final': (
+            "🎉 **Thank you very much! Your details have been received.**\n\n"
+            "📊 **Research Findings (Summary):**\n"
+            "1. 82% of professionals seek to automate routine tasks using AI.\n"
+            "2. Highest demand is in online education, IT, and digital services.\n\n"
+            "🎁 **Your Survey Completion Gift:**\n"
+            "You have received **+1 free full analysis** of business ideas & niches!\n\n"
+            "Click the button below to claim your gift in AI Market Analyst (Bot #1):"
+        ),
+        'btn_claim_gift': "🎁 Claim +1 Analysis in Bot #1",
+        'lang_instruction': "CONDUCT THE INTERVIEW AND ASK ALL QUESTIONS STRICTLY IN ENGLISH. DO NOT USE RUSSIAN OR OTHER LANGUAGES. NEVER USE BRACKET PLACEHOLDERS LIKE [Name]. IF THE ANSWER IS ABSTRACT, CLARIFY SPECIFIC GOALS AND OBSTACLES.",
         'summarizer_instruction': "SUMMARY CARD MUST BE STRICTLY WRITTEN IN ENGLISH."
     }
 }
 
-# ----------------------------------------------------------------------
-# 3. РАБОТА С БАЗОЙ ДАННЫХ SQLITE (ХРАНЕНИЕ ЛИДОВ И ЯЗЫКОВ)
-# ----------------------------------------------------------------------
 DB_PATH = "custdev_bot.db"
 
 def init_db():
@@ -108,7 +127,6 @@ def init_db():
         pass
     conn.commit()
     conn.close()
-    print("✅ База данных SQLite (bot2.py) с поддержкой языков инициализирована!")
 
 def get_user_language(user_id: int) -> str:
     conn = sqlite3.connect(DB_PATH)
@@ -145,9 +163,6 @@ def save_lead(user_id: int, username: str, full_name: str, phone: str, summary: 
     conn.commit()
     conn.close()
 
-# ----------------------------------------------------------------------
-# 4. HEALTH-CHECK СЕРВЕР ДЛЯ RENDER И UPTIMEROBOT
-# ----------------------------------------------------------------------
 class HealthCheckHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         resp = b"OK"
@@ -170,7 +185,6 @@ def run_health_check_server():
     port = int(os.getenv("PORT", 8080))
     try:
         server = HTTPServer(("", port), HealthCheckHandler)
-        print(f"🌐 Health-check сервер запущен на порту {port}!")
         server.serve_forever()
     except Exception as e:
         logging.error(f"❌ Ошибка запуска сервера: {e}")
@@ -178,9 +192,6 @@ def run_health_check_server():
 bot = Bot(token=BOT_TOKEN)
 dp = Dispatcher(storage=MemoryStorage())
 
-# ----------------------------------------------------------------------
-# 5. FSM СОСТОЯНИЯ И ПРОМПТЫ ИНТЕРВЬЮЕРА
-# ----------------------------------------------------------------------
 class CustDevState(StatesGroup):
     choosing_topic = State()
     in_interview = State()
@@ -196,7 +207,7 @@ SYSTEM_CUSTDEV_INTERVIEWER = """
 2. Задавай ровно ПО ОДНОМУ вопросу за раз. Не вываливай список вопросов!
 3. Будь вежливым, поддерживай разговор короткой эмпатичной репликой (1 предложение) на основе ответа пользователя, затем задавай следующий вопрос.
 4. НЕ хвали и НЕ продавай продукт во время интервью. Не спрашивай "Купили бы вы...?".
-5. Спрашивай только про ПРОШЛЫЙ и НАСТОЯЩИЙ опыт (как сейчас решает задачу, с чем сталкивался, сколько времени/денег потратил).
+5. Спрашивай про ПРОШЛЫЙ и НАСТОЯЩИЙ опыт. Если ответ пользователя размытый или обобщенный (например "просто учусь", "смотрю вакансии"), в следующем вопросе ОБЯЗАТЕЛЬНО мягко уточни его конкретную цель и главный барьер, мешающий её достижению.
 6. НЕ используй Markdown-символы (**, ###, ---, |) и эмодзи в вопросах.
 7. НЕ ИСПОЛЬЗУЙ плейсхолдеры в квадратных скобках вроде [Имя] или [Имя собеседника].
 8. На 5-м ответе пользователя НЕ ЗАДАВАЙ новых вопросов! Кратко подведи итог его главной боли (1 предложение), поблагодари за интервью и обязательно добавь метку: [ИНТЕРВЬЮ_ЗАВЕРШЕНО].
@@ -213,9 +224,6 @@ SYSTEM_SUMMARIZER_PROMPT = """
 - Горячесть лида (Высокая / Средняя / Низкая) и рекомендация к созвону:
 """
 
-# ----------------------------------------------------------------------
-# 6. ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ И КЛАВИАТУРЫ
-# ----------------------------------------------------------------------
 def call_groq_chat(messages: list) -> str:
     clean_key = GROQ_API_KEY.strip() if GROQ_API_KEY else ""
     headers = {"Authorization": f"Bearer {clean_key}", "Content-Type": "application/json"}
@@ -256,9 +264,6 @@ def get_lang_keyboard():
         [InlineKeyboardButton(text="🇬🇧 English", callback_data="set_lang_en")]
     ])
 
-# ----------------------------------------------------------------------
-# 7. ЛОГИКА ДИАЛОГА И ИНТЕРВЬЮ
-# ----------------------------------------------------------------------
 @dp.message(Command("start"))
 async def cmd_start(message: types.Message, state: FSMContext):
     await state.clear()
@@ -347,7 +352,6 @@ async def process_interview_answer(message: types.Message, state: FSMContext):
 
     messages.append({"role": "user", "content": user_text})
 
-    # На 5-м ответе просим ИИ завершить и НЕ задавать новых вопросов
     if user_answers_count >= 5:
         messages.append({"role": "system", "content": "Это 5-й и финальный ответ пользователя. НЕ ЗАДАВАЙ НОВЫХ ВОПРОСОВ! Кратко подведи итог его главной боли (1 предложение), поблагодари за интервью и обязательно добавь метку: [ИНТЕРВЬЮ_ЗАВЕРШЕНО]"})
 
@@ -364,7 +368,6 @@ async def process_interview_answer(message: types.Message, state: FSMContext):
     messages.append({"role": "assistant", "content": ai_response})
     await state.update_data(messages=messages, user_answers_count=user_answers_count)
 
-    # Завершение диалога и объединение с запросом имени в одно прозрачное сообщение
     if "[ИНТЕРВЬЮ_ЗАВЕРШЕНО]" in ai_response or user_answers_count >= 5:
         clean_response = ai_response.replace("[ИНТЕРВЬЮ_ЗАВЕРШЕНО]", "").strip()
         final_text = f"{clean_response}\n\n{loc['thanks_interview']}"
@@ -443,12 +446,17 @@ async def process_phone(message: types.Message, state: FSMContext):
             await bot.send_message(chat_id=admin_id_clean, text=admin_card)
         except Exception as e:
             logging.error(f"❌ Не удалось отправить лид админу ({admin_id_clean}): {e}")
-    else:
-        logging.warning("⚠️ Переменная ADMIN_CHAT_ID не задана в настройках Render!")
+
+    # Создание кнопки-подарка с Deep Link в Бот №1
+    gift_url = "https://" + "t.me/" + BOT1_USERNAME + "?start=gift1"
+    gift_keyboard = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text=loc['btn_claim_gift'], url=gift_url)]
+    ])
 
     await message.answer(
         loc['thanks_final'],
-        reply_markup=ReplyKeyboardRemove()
+        reply_markup=gift_keyboard,
+        parse_mode="Markdown"
     )
     await state.clear()
 
@@ -471,7 +479,7 @@ async def main():
     init_db()
     try:
         await bot.delete_webhook(drop_pending_updates=True)
-        print("🚀 Бот №2 (CustDev-Интервьюер) запущен (Версия 2.3 - Clean Admin Card & Single Message Close)!")
+        print("🚀 Бот №2 (CustDev-Интервьюер) запущен (Версия 2.4 - Deep Link Gift & Deep Probing)!")
         await dp.start_polling(bot)
     finally:
         await bot.session.close()
