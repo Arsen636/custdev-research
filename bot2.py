@@ -199,7 +199,7 @@ SYSTEM_CUSTDEV_INTERVIEWER = """
 5. Спрашивай только про ПРОШЛЫЙ и НАСТОЯЩИЙ опыт (как сейчас решает задачу, с чем сталкивался, сколько времени/денег потратил).
 6. НЕ используй Markdown-символы (**, ###, ---, |) и эмодзи в вопросах.
 7. НЕ ИСПОЛЬЗУЙ плейсхолдеры в квадратных скобках вроде [Имя] или [Имя собеседника].
-8. Когда собеседник ответит на 5-6 вопросов или напишет финальный ответ, заверши интервью: поблагодари, кратко подведи итог его главной боли (1 предложение) и обязательно добавь метку: [ИНТЕРВЬЮ_ЗАВЕРШЕНО].
+8. На 5-м ответе пользователя НЕ ЗАДАВАЙ новых вопросов! Кратко подведи итог его главной боли (1 предложение), поблагодари за интервью и обязательно добавь метку: [ИНТЕРВЬЮ_ЗАВЕРШЕНО].
 """
 
 SYSTEM_SUMMARIZER_PROMPT = """
@@ -216,8 +216,6 @@ SYSTEM_SUMMARIZER_PROMPT = """
 # ----------------------------------------------------------------------
 # 6. ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ И КЛАВИАТУРЫ
 # ----------------------------------------------------------------------
-call_groq_chat_lock = asyncio.Lock()
-
 def call_groq_chat(messages: list) -> str:
     clean_key = GROQ_API_KEY.strip() if GROQ_API_KEY else ""
     headers = {"Authorization": f"Bearer {clean_key}", "Content-Type": "application/json"}
@@ -329,7 +327,6 @@ async def start_interview_with_topic(message: types.Message, state: FSMContext, 
     first_question = await asyncio.to_thread(call_groq_chat, messages)
     messages.append({"role": "assistant", "content": first_question})
 
-    # user_answers_count считаем 0 (пока пользователь не дал ни одного ответа)
     await state.update_data(topic=topic, messages=messages, user_answers_count=0)
     await state.set_state(CustDevState.in_interview)
     await message.answer(first_question)
@@ -350,9 +347,9 @@ async def process_interview_answer(message: types.Message, state: FSMContext):
 
     messages.append({"role": "user", "content": user_text})
 
-    # На 5-м ответе просим ИИ подвести итог и завершить
+    # На 5-м ответе просим ИИ завершить и НЕ задавать новых вопросов
     if user_answers_count >= 5:
-        messages.append({"role": "system", "content": "Это финальный ответ пользователя. Подведи короткий итог его главной боли (1 предложение), поблагодари и обязательно заверши реплику меткой: [ИНТЕРВЬЮ_ЗАВЕРШЕНО]"})
+        messages.append({"role": "system", "content": "Это 5-й и финальный ответ пользователя. НЕ ЗАДАВАЙ НОВЫХ ВОПРОСОВ! Кратко подведи итог его главной боли (1 предложение), поблагодари за интервью и обязательно добавь метку: [ИНТЕРВЬЮ_ЗАВЕРШЕНО]"})
 
     wait_msg = await message.answer("⏳ ...")
 
@@ -367,17 +364,13 @@ async def process_interview_answer(message: types.Message, state: FSMContext):
     messages.append({"role": "assistant", "content": ai_response})
     await state.update_data(messages=messages, user_answers_count=user_answers_count)
 
-    # Завершаем диалог и переходим к запросу имени
+    # Завершение диалога и объединение с запросом имени в одно прозрачное сообщение
     if "[ИНТЕРВЬЮ_ЗАВЕРШЕНО]" in ai_response or user_answers_count >= 5:
         clean_response = ai_response.replace("[ИНТЕРВЬЮ_ЗАВЕРШЕНО]", "").strip()
-        if clean_response:
-            await message.answer(clean_response)
+        final_text = f"{clean_response}\n\n{loc['thanks_interview']}"
 
         await state.set_state(CustDevState.waiting_for_name)
-        await message.answer(
-            loc['thanks_interview'],
-            reply_markup=ReplyKeyboardRemove()
-        )
+        await message.answer(final_text, reply_markup=ReplyKeyboardRemove())
     else:
         await message.answer(ai_response)
 
@@ -426,7 +419,10 @@ async def process_phone(message: types.Message, state: FSMContext):
     # Сохранение в базу SQLite
     save_lead(user_id, username, full_name, phone, summary_result, lang)
 
-    # Отправка карточки лида Администратору
+    # Очистка резюме от ** и эмодзи для администратора
+    clean_summary = re.sub(r'[*_`#~]', '', summary_result)
+
+    # Отправка чистой карточки лида Администратору
     admin_id_clean = None
     if ADMIN_CHAT_ID:
         digits = re.findall(r'\d+', str(ADMIN_CHAT_ID))
@@ -435,13 +431,13 @@ async def process_phone(message: types.Message, state: FSMContext):
 
     if admin_id_clean:
         admin_card = (
-            f"🔥 **НОВЫЙ CUSTDEV-ЛИД!**\n\n"
-            f"👤 **Имя:** {full_name}\n"
-            f"📱 **Контакты:** {phone}\n"
-            f"💬 **Telegram:** {username} (ID: `{user_id}`)\n"
-            f"🌍 **Язык общения:** {lang.upper()}\n"
-            f"🎯 **Тема:** {topic}\n\n"
-            f"📋 **РЕЗЮМЕ ИНТЕРВЬЮ:**\n{summary_result}"
+            f"НОВЫЙ CUSTDEV-ЛИД!\n\n"
+            f"Имя: {full_name}\n"
+            f"Контакты: {phone}\n"
+            f"Telegram: {username} (ID: {user_id})\n"
+            f"Язык общения: {lang.upper()}\n"
+            f"Тема: {topic}\n\n"
+            f"РЕЗЮМЕ ИНТЕРВЬЮ:\n{clean_summary}"
         )
         try:
             await bot.send_message(chat_id=admin_id_clean, text=admin_card)
@@ -462,7 +458,10 @@ async def fallback_handler(message: types.Message, state: FSMContext):
     if current_state is None:
         lang = get_user_language(message.from_user.id)
         loc = LOCALES.get(lang, LOCALES['ru'])
-        await message.answer(loc['welcome'], reply_markup=get_topic_keyboard(lang))
+        await message.answer(
+            "💡 Сессия была обновлена. Пожалуйста, выберите тему исследования заново:\n\n" + loc['welcome'],
+            reply_markup=get_topic_keyboard(lang)
+        )
 
 # ----------------------------------------------------------------------
 # 8. ЗАПУСК
@@ -472,7 +471,7 @@ async def main():
     init_db()
     try:
         await bot.delete_webhook(drop_pending_updates=True)
-        print("🚀 Бот №2 (CustDev-Интервьюер) запущен (Версия 2.2 - Fix Q6 Logic & Restart Guard)!")
+        print("🚀 Бот №2 (CustDev-Интервьюер) запущен (Версия 2.3 - Clean Admin Card & Single Message Close)!")
         await dp.start_polling(bot)
     finally:
         await bot.session.close()
