@@ -17,12 +17,12 @@ from aiogram.fsm.state import State, StatesGroup
 
 ADMIN_USERNAME = "Zhomart773"
 ADMIN_CHAT_ID = os.getenv("ADMIN_CHAT_ID")
-BOT1_USERNAME = os.getenv("BOT1_USERNAME", "my_analyst_ai_bot")
+BOT1_USERNAME = os.getenv("BOT1_USERNAME", "market_analyst_1_bot")
 
 BOT_TOKEN = os.getenv("BOT_TOKEN")
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 MODEL_NAME = "qwen/qwen3.8-27b"
-GROQ_URL = "https://" + "api.groq.com/openai/v1/chat/completions"
+GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 
 LOCALES = {
     'ru': {
@@ -48,6 +48,7 @@ LOCALES = {
             "Нажмите кнопку ниже, чтобы активировать подарок в AI Market Analyst (Бот №1):"
         ),
         'btn_claim_gift': "🎁 Забрать +1 анализ в Боте №1",
+        'session_reset': "💡 Сессия была обновлена. Пожалуйста, выберите тему исследования заново:",
         'lang_instruction': "ПРОВОДИ ИНТЕРВЬЮ И ЗАДАВАЙ ВОПРОСЫ СТРОГО НА РУССКОМ ЯЗЫКЕ. НЕ ИСПОЛЬЗУЙ ДРУГИЕ ЯЗЫКИ. НЕ ИСПОЛЬЗУЙ ПЛЕЙСХОЛДЕРЫ В КВАДРАТНЫХ СКОБКАХ ВРОДЕ [Имя]. ЕСЛИ ОТВЕТ РАЗМЫТЫЙ, УТОЧНИ КОНКРЕТНУЮ ЦЕЛЬ И ГЛАВНЫЙ БАРЬЕР.",
         'summarizer_instruction': "Сформируй структурированную карточку интервью СТРОГО НА РУССКОМ ЯЗЫКЕ."
     },
@@ -74,6 +75,7 @@ LOCALES = {
             "Сыйлықты AI Market Analyst (Бот №1) жүйесінде белсендіру үшін төмендегі батырманы басыңыз:"
         ),
         'btn_claim_gift': "🎁 Бот №1-де +1 талдауды алу",
+        'session_reset': "💡 Сессия жаңартылды. Өтініш, зерттеу тақырыбын қайта таңдаңыз:",
         'lang_instruction': "СҰХБАТТЫ ТЕК ҚАЗАҚ ТІЛІНДЕ ЖҮРГІЗ ЖӘНЕ БАРЛЫҚ СҰРАҚТАРДЫ ТЕК ҚАЗАҚ ТІЛІНДЕ БЕР. ОРЫС ТІЛІН ПАЙДАЛАНМА. [Есім] СИЯҚТЫ ЖАҚШАДАҒЫ БЕЛГІЛЕРДІ ҚОЛДАНМА.",
         'summarizer_instruction': "СҰХБАТ КАРТОЧКАСЫН ТЕК ҚАЗАҚ ТІЛІНДЕ СҮЗІП ЖАЗ."
     },
@@ -100,6 +102,7 @@ LOCALES = {
             "Click the button below to claim your gift in AI Market Analyst (Bot #1):"
         ),
         'btn_claim_gift': "🎁 Claim +1 Analysis in Bot #1",
+        'session_reset': "💡 Session was refreshed. Please select a research topic again:",
         'lang_instruction': "CONDUCT THE INTERVIEW AND ASK ALL QUESTIONS STRICTLY IN ENGLISH. DO NOT USE RUSSIAN OR OTHER LANGUAGES. NEVER USE BRACKET PLACEHOLDERS LIKE [Name]. IF THE ANSWER IS ABSTRACT, CLARIFY SPECIFIC GOALS AND OBSTACLES.",
         'summarizer_instruction': "SUMMARY CARD MUST BE STRICTLY WRITTEN IN ENGLISH."
     }
@@ -447,8 +450,8 @@ async def process_phone(message: types.Message, state: FSMContext):
         except Exception as e:
             logging.error(f"❌ Не удалось отправить лид админу ({admin_id_clean}): {e}")
 
-    # Создание кнопки-подарка с Deep Link в Бот №1
-    gift_url = "https://" + "t.me/" + BOT1_USERNAME + "?start=gift1"
+    # Создание кнопки-подарка с передачей текущего языка пользователя (gift1_kk / gift1_ru / gift1_en)
+    gift_url = f"t.me/{BOT1_USERNAME}?start=gift1_{lang}"
     gift_keyboard = InlineKeyboardMarkup(inline_keyboard=[
         [InlineKeyboardButton(text=loc['btn_claim_gift'], url=gift_url)]
     ])
@@ -467,7 +470,7 @@ async def fallback_handler(message: types.Message, state: FSMContext):
         lang = get_user_language(message.from_user.id)
         loc = LOCALES.get(lang, LOCALES['ru'])
         await message.answer(
-            "💡 Сессия была обновлена. Пожалуйста, выберите тему исследования заново:\n\n" + loc['welcome'],
+            f"{loc['session_reset']}\n\n{loc['welcome']}",
             reply_markup=get_topic_keyboard(lang)
         )
 
@@ -479,7 +482,7 @@ async def main():
     init_db()
     try:
         await bot.delete_webhook(drop_pending_updates=True)
-        print("🚀 Бот №2 (CustDev-Интервьюер) запущен (Версия 2.4 - Deep Link Gift & Deep Probing)!")
+        print("🚀 Бот №2 (CustDev-Интервьюер) запущен (Версия 2.5 - Lang Deep Link & Localized Reset)!")
         await dp.start_polling(bot)
     finally:
         await bot.session.close()
